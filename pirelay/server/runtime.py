@@ -31,11 +31,20 @@ def build_runtime(settings: Settings) -> Runtime:
 
     robot = MockRobot()
     safety = SafetyManager(settings.max_speed, robot)
-    control = ControlManager(settings.control_lease_seconds)
+
+    async def _on_lease_expired() -> None:
+        # Heartbeat deadline passed: hold the motion and stop the robot.
+        await safety.disconnect_stop()
+
+    control = ControlManager(
+        lease_seconds=settings.control_lease_seconds,
+        heartbeat_timeout_seconds=settings.heartbeat_timeout_seconds,
+        on_expired=_on_lease_expired,
+    )
     devices = DeviceManager(robot)
     plugins = PluginRegistry()
     app = create_app(settings, robot, control, safety, devices, plugins)
-    register_ws(app, control, safety)
+    register_ws(app, settings, control, safety)
     return Runtime(
         app=app,
         robot=robot,

@@ -18,14 +18,18 @@ class Settings(BaseModel):
     api_version: str = "1"
     host: str = "127.0.0.1"
     port: int = 8900
-    # Seconds a control lease stays valid without a fresh heartbeat.
+    # Seconds the initial control lease is granted for before the first heartbeat.
     control_lease_seconds: float = 15.0
     # Hard ceiling for any motion command, normalized 0..1.
     max_speed: float = 1.0
-    # Seconds without a heartbeat before the lease is reclaimed.
+    # Seconds without a fresh heartbeat before the lease is reclaimed.
     heartbeat_timeout_seconds: float = 10.0
-    # Unknown clients are refused unless this list is empty (open LAN dev).
+    # Pre-registered client identities. Empty list means deny all by default.
+    # Use the literal "*" only for an open LAN development setup.
     allowed_clients: list[str] = Field(default_factory=list)
+    # Privileged clients allowed to clear an emergency stop. Empty = nobody can
+    # clear it over the network; recovery stays a local authorized operation.
+    admin_clients: list[str] = Field(default_factory=list)
     # The server must never be exposed to the public internet.
     lan_only: bool = True
 

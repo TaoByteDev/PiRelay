@@ -3,6 +3,26 @@
 All notable changes to PiRelay are documented here. The format follows
 Keep a Changelog; versioning follows Semantic Versioning.
 
+## [Unreleased]
+
+### Fixed
+
+- Control lease deadline is now renewed from the most recent heartbeat; the
+  `heartbeat_timeout_seconds` setting actually governs expiry.
+- Lease expiry triggers a safety stop instead of only dropping the record.
+- Servo commands now pass the safety guard; estop blocks both motors and
+  servos.
+- WebSocket connections apply the same allowlist auth as HTTP; an unauthorized
+  client is closed with code 4003.
+- A disconnect only releases the lease and stops the robot when the dropping
+  client held control; idle clients no longer affect other sessions.
+- Empty `allowed_clients` denies every client by default; `"*"` remains an
+  explicit open-LAN development opt-in.
+- Emergency-stop recovery is admin-only (`admin_clients`), drops the active
+  lease, and never restores a queued motion command.
+- Camera capture returns a clear 404 with no camera and isolates driver
+  failures as a 422 instead of crashing the service.
+
 ## [0.1.0] - 2026-12-19
 
 ### Added

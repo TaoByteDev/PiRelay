@@ -56,3 +56,53 @@ def test_estop_endpoint(client) -> None:
     )
     assert response.status_code == 200
     assert response.json()["data"]["estop"] is True
+
+
+def test_motor_refused_after_estop(client) -> None:
+    client.post("/api/v1/control/request", json={"client_id": "a", "mode": "agent"})
+    client.post(
+        "/api/v1/command",
+        json={"request_id": "r4", "client_id": "a", "command": "safety.estop"},
+    )
+    response = client.post(
+        "/api/v1/command",
+        json={
+            "request_id": "r5",
+            "client_id": "a",
+            "command": "motor.drive",
+            "params": {"linear": 0.3, "angular": 0.0},
+        },
+    )
+    assert response.status_code == 423
+
+
+def test_servo_refused_after_estop(client) -> None:
+    client.post("/api/v1/control/request", json={"client_id": "a", "mode": "agent"})
+    client.post(
+        "/api/v1/command",
+        json={"request_id": "r6", "client_id": "a", "command": "safety.estop"},
+    )
+    response = client.post(
+        "/api/v1/command",
+        json={
+            "request_id": "r7",
+            "client_id": "a",
+            "command": "servo.set",
+            "params": {"channel": 0, "angle": 90.0},
+        },
+    )
+    assert response.status_code == 423
+
+
+def test_camera_capture_returns_frame_count(client) -> None:
+    response = client.post(
+        "/api/v1/command",
+        json={
+            "request_id": "r8",
+            "client_id": "a",
+            "command": "camera.capture",
+            "params": {},
+        },
+    )
+    assert response.status_code == 200
+    assert response.json()["data"]["frames"] == 1

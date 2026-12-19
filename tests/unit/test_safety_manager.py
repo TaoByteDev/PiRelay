@@ -24,6 +24,15 @@ async def test_estop_blocks_motion() -> None:
         safety.clamp_speed(0.5, 0.0)
 
 
+@pytest.mark.asyncio
+async def test_estop_blocks_servo() -> None:
+    robot = MockRobot()
+    safety = SafetyManager(0.6, robot)
+    await safety.emergency_stop()
+    with pytest.raises(SafetyLockedError):
+        safety.ensure_motion_allowed()
+
+
 def test_clear_estop_requires_authorization() -> None:
     robot = MockRobot()
     safety = SafetyManager(0.6, robot)
@@ -32,6 +41,18 @@ def test_clear_estop_requires_authorization() -> None:
         safety.clear_estop(False)
     safety.clear_estop(True)
     assert safety.estop is False
+
+
+@pytest.mark.asyncio
+async def test_clear_estop_does_not_restore_previous_motion() -> None:
+    robot = MockRobot()
+    safety = SafetyManager(0.6, robot)
+    await robot.motors[0].drive(0.5, 0.0)
+    await safety.emergency_stop()
+    # Clearing the stop must not replay the earlier drive command.
+    safety.clear_estop(True)
+    assert robot.motors[0].linear == 0.0
+    assert robot.motors[0].angular == 0.0
 
 
 @pytest.mark.asyncio

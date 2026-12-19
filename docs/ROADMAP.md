@@ -14,6 +14,9 @@ defined, implementation pending; **计划中** = planned, no design locked yet.
 - [x] 已实现 Safety manager: estop, speed clamp, disconnect stop, authorized recovery
 - [x] 已实现 HTTP REST API: health, devices, control, command dispatch
 - [x] 已实现 WebSocket state and heartbeat channel
+- [x] 已实现 Client allowlist auth on HTTP and WebSocket; admin-only estop recovery
+- [x] 已实现 Lease expiry governed by heartbeat timeout, with safety stop on expiry
+- [x] 已实现 Estop guard covering motors and servos; recovery drops the lease
 - [x] 已实现 Python Agent SDK typed surface
 - [x] 已实现 Unit / integration / security test suite
 - [x] 已实现 Ruff and mypy static checks in CI

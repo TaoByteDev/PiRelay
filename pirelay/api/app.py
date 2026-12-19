@@ -6,14 +6,15 @@ from pydantic import BaseModel
 from pydantic import ValidationError as PydValidationError
 
 from pirelay import API_VERSION, __version__
+from pirelay.api.auth import authorize, authorize_admin
 from pirelay.communication.protocol import error_response, ok_response
 from pirelay.config.settings import Settings
 from pirelay.control.manager import ControlManager
 from pirelay.core.enums import CommandType, ControlMode, ErrorCode
 from pirelay.core.errors import (
     ControlBusyError,
+    NotFoundError,
     PiRelayError,
-    UnauthorizedError,
     ValidationError,
 )
 from pirelay.core.models import ClientIdentity, CommandEnvelope, MotorParams, ServoParams
@@ -31,13 +32,6 @@ class ControlRequestBody(BaseModel):
 
 class ClientRequestBody(BaseModel):
     client_id: str
-
-
-def _authorize(client_id: str, settings: Settings) -> None:
-    """Refuse unknown clients when an allowlist is configured."""
-
-    if settings.allowed_clients and client_id not in settings.allowed_clients:
-        raise UnauthorizedError(f"client not allowed: {client_id}")
 
 
 def create_app(
@@ -78,29 +72,42 @@ def create_app(
 
     @app.post("/api/v1/control/request")
     async def request_control(body: ControlRequestBody) -> JSONResponse:
-        _authorize(body.client_id, settings)
+        authorize(body.client_id, settings)
         identity = ClientIdentity(client_id=body.client_id, mode=body.mode, label=body.label)
-        lease = control.request(identity)
+        lease = await control.request(identity)
         payload = ok_response("control.request", data=lease.model_dump(mode="json"))
         return JSONResponse(payload.model_dump(mode="json"))
 
     @app.post("/api/v1/control/release")
     async def release_control(body: ClientRequestBody) -> JSONResponse:
-        _authorize(body.client_id, settings)
-        lease = control.release(body.client_id)
+        authorize(body.client_id, settings)
+        lease = await control.release(body.client_id)
         payload = ok_response("control.release", data=lease.model_dump(mode="json"))
         return JSONResponse(payload.model_dump(mode="json"))
 
     @app.post("/api/v1/control/heartbeat")
     async def heartbeat(body: ClientRequestBody) -> JSONResponse:
-        _authorize(body.client_id, settings)
-        lease = control.heartbeat(body.client_id)
+        authorize(body.client_id, settings)
+        lease = await control.heartbeat(body.client_id)
         payload = ok_response("heartbeat", data=lease.model_dump(mode="json"))
+        return JSONResponse(payload.model_dump(mode="json"))
+
+    @app.post("/api/v1/safety/estop/clear")
+    async def clear_estop(body: ClientRequestBody) -> JSONResponse:
+        authorize_admin(body.client_id, settings)
+        safety.clear_estop(authorized=True)
+        # Recovery never restores the previous motion; the active lease is
+        # dropped so the controller must re-acquire control before driving.
+        lease = control.force_release()
+        payload = ok_response(
+            "safety.estop.clear",
+            data={"safety": safety.status(), "control": lease.model_dump(mode="json")},
+        )
         return JSONResponse(payload.model_dump(mode="json"))
 
     @app.post("/api/v1/command")
     async def command(envelope: CommandEnvelope) -> JSONResponse:
-        _authorize(envelope.client_id, settings)
+        authorize(envelope.client_id, settings)
         data = await _dispatch(envelope, robot, control, safety)
         return JSONResponse(ok_response(envelope.request_id, data=data).model_dump(mode="json"))
 
@@ -121,8 +128,9 @@ async def _dispatch(
 ) -> dict:
     """Route one validated command to the HAL through the safety layer."""
 
-    motion_commands = {CommandType.MOTOR_DRIVE, CommandType.MOTOR_STOP, CommandType.SERVO_SET}
-    if envelope.command in motion_commands and not control.holds(envelope.client_id):
+    motion_commands = {CommandType.MOTOR_DRIVE, CommandType.SERVO_SET}
+    # Safety actions (stop, estop) do not require an existing control lease.
+    if envelope.command in motion_commands and not await control.holds(envelope.client_id):
         raise ControlBusyError("control lease required before motion commands")
 
     if envelope.command == CommandType.MOTOR_DRIVE:
@@ -130,6 +138,7 @@ async def _dispatch(
             params = MotorParams(**envelope.params)
         except PydValidationError as exc:
             raise ValidationError("motor parameters are invalid") from exc
+        safety.ensure_motion_allowed()
         linear, angular = safety.clamp_speed(params.linear, params.angular)
         for motor in robot.motors:
             await motor.drive(linear, angular)
@@ -145,6 +154,7 @@ async def _dispatch(
             servo_params = ServoParams(**envelope.params)
         except PydValidationError as exc:
             raise ValidationError("servo parameters are invalid") from exc
+        safety.ensure_motion_allowed()
         for servo in robot.servos:
             await servo.set_angle(servo_params.channel, servo_params.angle)
         return {"channel": servo_params.channel, "angle": servo_params.angle}
@@ -156,7 +166,16 @@ async def _dispatch(
         return {"readings": readings}
 
     if envelope.command == CommandType.CAMERA_CAPTURE:
-        frames = [await camera.capture() for camera in robot.cameras]
+        if not robot.cameras:
+            raise NotFoundError("no camera device is registered on this robot")
+        frames: list[bytes] = []
+        for camera in robot.cameras:
+            try:
+                frames.append(await camera.capture())
+            except PiRelayError:
+                raise
+            except Exception as exc:  # isolate driver failures from the service
+                raise ValidationError(f"camera capture failed: {exc}") from exc
         return {"frames": len(frames)}
 
     if envelope.command == CommandType.ESTOP:

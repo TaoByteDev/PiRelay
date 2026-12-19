@@ -22,10 +22,12 @@ On failure: `ok` is `false`, `error` carries `code` and `message`, `data` is
 
 ## 2. Authentication
 
-- `client_id` identifies the caller on every control request.
-- If `allowed_clients` is configured in settings, any id not on the list gets
-  HTTP 401 `unauthorized`. An empty allowlist means all local clients are
-  accepted (development only).
+- `client_id` identifies the caller on every control request. A self-asserted
+  id alone is not trusted; it must match the configured allowlist.
+- An empty `allowed_clients` list denies every client by default. The literal
+  `"*"` only unlocks an open LAN development setup.
+- `admin_clients` are privileged identities allowed to clear an emergency
+  stop; they do not need a regular allowlist entry.
 - There is no arbitrary shell execution endpoint and no raw GPIO write endpoint.
 
 ## 3. HTTP endpoints
@@ -38,6 +40,7 @@ On failure: `ok` is `false`, `error` carries `code` and `message`, `data` is
 | POST | `/api/v1/control/release` | Release the current lease |
 | POST | `/api/v1/control/heartbeat` | Refresh the current lease |
 | POST | `/api/v1/command` | Dispatch one validated command |
+| POST | `/api/v1/safety/estop/clear` | Authorized emergency-stop recovery (admin only) |
 
 ### 3.1 Control request
 
@@ -64,12 +67,19 @@ holds the lease: 409 `control_busy`.
 
 | Command | Params | Lease required | Notes |
 | --- | --- | --- | --- |
-| `motor.drive` | `linear`, `angular` ∈ [-1, 1] | yes | Speed clamped to safety ceiling |
-| `motor.stop` | — | yes | Cut motor output |
-| `servo.set` | `channel` 0–15, `angle` 0–180 | yes | |
+| `motor.drive` | `linear`, `angular` ∈ [-1, 1] | yes | Speed clamped to safety ceiling; blocked when stopped/locked |
+| `motor.stop` | — | no | Safety action; cuts motor output |
+| `servo.set` | `channel` 0–15, `angle` 0–180 | yes | Blocked when stopped/locked |
 | `sensor.read` | — | no | Returns latest sensor readings |
-| `camera.capture` | — | no | Phase 2; mock returns frame count |
+| `camera.capture` | — | no | 404 `not_found` when no camera; driver failure returns 422 |
 | `safety.estop` | — | no | Independent emergency stop; cannot be cleared by a normal Agent command |
+
+### 3.4 Emergency-stop recovery
+
+`POST /api/v1/safety/estop/clear` requires an `admin_clients` identity. On
+success the active control lease is dropped: the previous controller must
+re-request control before driving again. Clearing the stop never replays or
+restores a queued motion command.
 
 ## 4. Error codes
 
@@ -86,6 +96,8 @@ holds the lease: 409 `control_busy`.
 
 Endpoint: `/ws?client_id=<id>`.
 
+- The same allowlist check as the HTTP API applies on connect. An unauthorized
+  client is closed with policy-violation code 4003 and cannot subscribe.
 - On connect, the Core sends a `state` message:
 
 ```json
@@ -94,7 +106,9 @@ Endpoint: `/ws?client_id=<id>`.
 
 - Client sends `{ "type": "heartbeat" }` to refresh the lease. The Core
   replies with a `lease` message carrying the refreshed lease info.
-- On disconnect, the Core runs disconnect stop (motors cut).
+- On disconnect, only a client that currently holds the lease triggers a lease
+  release and disconnect stop. An idle client dropping does not affect other
+  sessions or cut the robot.
 
 ## 6. Protocol evolution
 

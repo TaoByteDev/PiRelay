@@ -8,7 +8,10 @@ from pirelay.server.runtime import Runtime, build_runtime
 
 @pytest.fixture
 def settings() -> Settings:
-    return Settings()
+    return Settings(
+        allowed_clients=["a", "b"],
+        admin_clients=["admin"],
+    )
 
 
 @pytest.fixture
