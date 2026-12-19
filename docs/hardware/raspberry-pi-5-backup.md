@@ -43,7 +43,7 @@
 
 ```
 D:\PiRelay-Backup\2026-12-19\
-├─ manifests\          系统/网络/服务/软件包/Python 清单与关机前快照
+├─ manifests\          系统/网络/服务/软件包/Python 清单
 ├─ config\             原厂启动脚本、config.txt、fstab、服务单元、原厂 .py 源码
 └─ SECRETS-NOT-COPIED.txt  未复制的敏感文件清单
 ```
@@ -57,7 +57,7 @@ D:\PiRelay-Backup\2026-12-19\
 - `/etc/rc.local`、`/boot/firmware/config.txt`、`cmdline.txt`、`fstab`、`hostname`、`hosts`
 - `jupyter.service` 单元
 - 原厂非密钥源码：`YB_Pcb_Car.py`、`PID.py`、`HSV_Config.py`、`oled.py`、`yb-discover.py` 等
-- 关机前原厂文件 SHA256 快照（`manifests/pre-shutdown-snapshot.txt`）
+- 未采集到关机前原厂文件 SHA256 快照：准备快照时 SSH 连接随车机关闭中断，该步骤无落盘结果
 
 **未复制、不入库的敏感内容**：
 
