@@ -6,7 +6,7 @@ committed.
 """
 
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import yaml
 from pydantic import BaseModel, Field
@@ -32,6 +32,10 @@ class Settings(BaseModel):
     admin_clients: list[str] = Field(default_factory=list)
     # The server must never be exposed to the public internet.
     lan_only: bool = True
+    # HAL backend. "mock" stays fully in-memory; "yahboom" wires the Raspbot
+    # adapter, which still runs on an in-memory transport until the real bus
+    # is verified on the physical car.
+    robot_backend: Literal["mock", "yahboom"] = "mock"
 
 
 def load_settings(path: str | Path | None = None) -> Settings:

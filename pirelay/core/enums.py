@@ -50,4 +50,5 @@ class ErrorCode(StrEnum):
     CONTROL_BUSY = "control_busy"
     SAFETY_LOCKED = "safety_locked"
     NOT_FOUND = "not_found"
+    HARDWARE_UNAVAILABLE = "hardware_unavailable"
     INTERNAL = "internal_error"

@@ -64,8 +64,14 @@ Interfaces: `Robot`, `Motor`, `Servo`, `Sensor`, `Camera`.
 
 Drivers register devices against these interfaces. No GPIO pin number, motor
 driver board model or sensor part number is hard-coded in business logic;
-those belong to a concrete driver package. This round ships only in-memory
-mocks.
+those belong to a concrete driver package.
+
+The `yahboom` package holds the Raspbot adapter: 4WD differential wheel
+trains, two-degree-of-freedom pan/tilt bracket, ultrasonic + infrared
+obstacle avoidance, four-channel infrared tracking and the FPV camera. It
+delegates every vendor command to a transport; this round the transport is
+in-memory. The real I2C bus number, board address and GPIO mapping are enabled
+only after verification on the physical car.
 
 ## 7. Plugin design (planned)
 
@@ -84,7 +90,7 @@ mocks.
 
 ## 9. Out of scope this round
 
-- Real GPIO / driver board integration
+- Real GPIO / driver board integration (Raspbot I2C address and pins to be verified on the car)
 - Camera frame encoding and transport
 - Persistent session storage
 - Dashboard frontend

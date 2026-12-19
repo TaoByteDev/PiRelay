@@ -5,6 +5,16 @@ Keep a Changelog; versioning follows Semantic Versioning.
 
 ## [Unreleased]
 
+### Added
+
+- Yahboom Raspbot HAL adapter: 4WD differential trains, pan/tilt bracket,
+  ultrasonic ranger, IR obstacle avoidance, four-channel IR tracker and FPV
+  camera; all vendor commands go through a transport contract.
+- `robot_backend` setting selects `mock` (default) or `yahboom`; the yahboom
+  backend still uses an in-memory transport until the real bus is verified.
+- `hardware_unavailable` (503) error when the required bus or device is not
+  configured on the host.
+
 ### Fixed
 
 - Control lease deadline is now renewed from the most recent heartbeat; the

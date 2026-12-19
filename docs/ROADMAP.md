@@ -23,8 +23,10 @@ defined, implementation pending; **计划中** = planned, no design locked yet.
 
 ## Phase 1 — Real hardware bridge and panel
 
-- [ ] 设计中 Concrete driver interface for one known motor/servo board (pins and board
-      model live in the driver, not core)
+- [x] 已实现 Raspbot HAL adapter scaffold: 4WD trains, pan/tilt bracket, ultrasonic,
+      IR obstacle avoidance, IR tracker, FPV camera; runs on an in-memory transport
+- [ ] 设计中 Real vendor transport: verify driver-board model, I2C address and GPIO
+      mapping on the physical car before wiring the bus (pins live in the driver, not core)
 - [ ] 设计中 Plugin registry: initialize/teardown lifecycle and error isolation
 - [ ] 计划中 Basic browser control panel: drive, status view, estop
 - [ ] 设计中 SDK automatic reconnect, lease resync and higher-level motion helpers

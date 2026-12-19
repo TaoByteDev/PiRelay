@@ -29,6 +29,9 @@ On failure: `ok` is `false`, `error` carries `code` and `message`, `data` is
 - `admin_clients` are privileged identities allowed to clear an emergency
   stop; they do not need a regular allowlist entry.
 - There is no arbitrary shell execution endpoint and no raw GPIO write endpoint.
+- `robot_backend` selects the HAL root: `mock` (default, fully in-memory) or
+  `yahboom` (Raspbot adapter). The yahboom backend still runs on an in-memory
+  transport until the real I2C bus and GPIO mapping are verified on the car.
 
 ## 3. HTTP endpoints
 
@@ -90,6 +93,7 @@ restores a queued motion command.
 | `control_busy` | 409 | Another client holds the motion lease |
 | `safety_locked` | 423 | Estop or safety lockout active |
 | `not_found` | 404 | Device or resource missing |
+| `hardware_unavailable` | 503 | Required bus or device not configured on this host |
 | `internal_error` | 500 | Unhandled internal failure |
 
 ## 5. WebSocket

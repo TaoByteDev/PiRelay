@@ -1,4 +1,4 @@
-"""Runtime builder: assemble the mock robot and all managers."""
+"""Runtime builder: assemble the robot HAL and all managers."""
 
 from dataclasses import dataclass
 
@@ -9,7 +9,9 @@ from pirelay.api.ws import register_ws
 from pirelay.config.settings import Settings
 from pirelay.control.manager import ControlManager
 from pirelay.devices.manager import DeviceManager
+from pirelay.hardware.base import Robot
 from pirelay.hardware.mocks.mock_robot import MockRobot
+from pirelay.hardware.yahboom import RaspbotRobot
 from pirelay.plugins.registry import PluginRegistry
 from pirelay.safety.manager import SafetyManager
 
@@ -19,17 +21,29 @@ class Runtime:
     """Wired application and its collaborator objects."""
 
     app: FastAPI
-    robot: MockRobot
+    robot: Robot
     control: ControlManager
     safety: SafetyManager
     devices: DeviceManager
     plugins: PluginRegistry
 
 
-def build_runtime(settings: Settings) -> Runtime:
-    """Create a fresh runtime bound to in-memory mock hardware."""
+def _build_robot(settings: Settings) -> Robot:
+    """Create the HAL root for the configured backend.
 
-    robot = MockRobot()
+    The yahboom backend still delegates to an in-memory transport here; the
+    real I2C bus/GPIO mapping is enabled only after hardware verification.
+    """
+
+    if settings.robot_backend == "yahboom":
+        return RaspbotRobot()
+    return MockRobot()
+
+
+def build_runtime(settings: Settings) -> Runtime:
+    """Create a fresh runtime bound to the configured HAL backend."""
+
+    robot = _build_robot(settings)
     safety = SafetyManager(settings.max_speed, robot)
 
     async def _on_lease_expired() -> None:

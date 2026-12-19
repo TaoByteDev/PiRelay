@@ -26,7 +26,7 @@ while a browser panel lets a human take over without any AI involved.
 | Dual control mode (Manual / Agent) | 已实现 | One motion controller at a time, lease + heartbeat |
 | Control Manager (request / release / lease / conflict) | 已实现 | Lease expires without heartbeat |
 | Safety Manager (estop, speed limit, disconnect stop, lockout) | 已实现 | Estop recovery requires explicit authorization |
-| Hardware Abstraction Layer | 已实现 | Interfaces + mock drivers; real GPIO drivers are not guessed |
+| Hardware Abstraction Layer | 已实现 | Interfaces + mock drivers; Raspbot adapter scaffold on an in-memory transport; real GPIO drivers are not guessed |
 | Plugin system | 设计中 | Registry and capability declaration defined; dynamic loading planned |
 | Camera plugin | 计划中 | Capture interface declared; frame transport planned |
 | Third-party hardware drivers | 计划中 | Per-kind driver packages behind the HAL |
@@ -80,7 +80,7 @@ pirelay/
   core/        # Domain models, enums, errors
   config/      # YAML settings
   logging/     # Logging helpers
-  hardware/    # HAL interfaces + mocks (motors, servos, sensors, cameras)
+  hardware/    # HAL interfaces + mocks + vendor adapters (motors, servos, sensors, cameras)
   devices/     # Device registry
   control/     # Control lease manager
   safety/      # Safety manager

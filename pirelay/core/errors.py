@@ -45,3 +45,10 @@ class NotFoundError(PiRelayError):
 
     code = "not_found"
     status_code = 404
+
+
+class HardwareUnavailableError(PiRelayError):
+    """A required hardware bus or device is not available on this host."""
+
+    code = "hardware_unavailable"
+    status_code = 503

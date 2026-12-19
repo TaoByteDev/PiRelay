@@ -37,6 +37,7 @@ packages = [
     "pirelay.hardware.servos",
     "pirelay.hardware.sensors",
     "pirelay.hardware.mocks",
+    "pirelay.hardware.yahboom",
     "pirelay.control",
     "pirelay.safety",
     "pirelay.communication",
