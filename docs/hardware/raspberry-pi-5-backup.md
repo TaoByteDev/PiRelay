@@ -82,7 +82,9 @@ D:\PiRelay-Backup\2026-12-19\
 
 ### 2.3 后续进展：分区级备份（2026-12-20 归档）
 
-整卡 raw 虽残缺，但 p1/p2 在故障点之前已完整读出；后续已完成分区基线派生、副本文件系统修复与 verified 归档，详见 [partition-backup-2026-12-19.md](./partition-backup-2026-12-19.md)。该备份**未在第二张 SD 卡上真机启动验证**，不能当作可直接恢复的整卡镜像。
+整卡 raw 虽残缺，但 p1/p2 在故障点之前已完整读出；后续已完成分区基线派生、副本文件系统修复与 verified 归档，详见 [partition-backup-2026-12-19.md](./partition-backup-2026-12-19.md)。
+
+证据链审计结论见 [backup-evidence-audit.md](./backup-evidence-audit.md)：分区哈希只证明当前文件稳定，raw 整卡无 SHA256；145 个孤儿 inode 的内容完整性与路径归属尚未验证；该备份**未在第二张 SD 卡上真机启动验证**，不能当作可直接恢复的整卡镜像。
 
 ## 3. 恢复操作流程（待有效镜像生成后执行）
 
