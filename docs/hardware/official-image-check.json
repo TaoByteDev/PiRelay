@@ -76,7 +76,8 @@
     {"channel": "admin.yahboom.com/public/download/", "finding": "禁列目录：存在目录 403、不存在 404、已知文件 200；Pi5 类目录名批量猜测均 404", "grade": "部分证据支持"},
     {"channel": "百度网盘分享 1hN5RuNGb0dcGSQMqMtelwA", "finding": "匿名仅见程序源码汇总.zip 844.5M，不含 21.5G 镜像；下载需登录，连接器未授权", "grade": "尚无证据"},
     {"channel": "本地下载记录 Motrix/Edge/Chrome", "finding": "无 yahboom/admin 镜像直链", "grade": "已有证据支持"},
-    {"channel": "旧版 build 页 5190 网盘出厂镜像", "finding": "为 4B 旧镜像 Raspbot_20220125.zip，与 Pi5 无关", "grade": "已有证据支持"}
+    {"channel": "旧版 build 页 5190 网盘出厂镜像", "finding": "截图附件目录出厂镜像下唯一文件 Raspbot_20220125.zip（2022-01-26，4B Raspbian 旧镜像），与 Pi5 无关", "grade": "已有证据支持"},
+    {"channel": "download_version/id 路由", "finding": "3 个 id 均返回 3277 字节统一 SPA 外壳，无 Location 服务端跳转；前端 chunk 不请求后端，静态响应不暴露文件直链", "grade": "已有证据支持"}
   ],
   "recheck_note": "后端与 admin 复测 200 可达，排除站点整体不可用；阻塞点是缺少 CRC 通过的 Pi5 母版，非备份原件损坏。",
   "blockers": [
