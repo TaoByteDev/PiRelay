@@ -1,0 +1,100 @@
+{
+  "audit_time": "2026-12-21 21:38 (Asia/Shanghai, UTC+8)",
+  "purpose": "只读核查官网下载的 Pi5 官方系统镜像包是否可解压、压缩流是否完整；不重新修复、不重写镜像、不挂载可写文件系统。",
+  "environment": {
+    "host_os": "Windows (client:582478:942742670153548)",
+    "bsdtar": "bsdtar 3.8.9 - libarchive 3.8.9",
+    "python": "3.13.14 (Windows 宿主)",
+    "python_zlib": "stdlib zlib"
+  },
+  "packages": [
+    {
+      "role": "Pi5 官方镜像（本次对照目标）",
+      "path": "D:\\Raspbot\\Raspbot_Pi5_20240822.zip",
+      "disk_bytes": 9402168593,
+      "central_file_size": 23089643520,
+      "central_compress_size": 9402168295,
+      "crc32": "0x0E1E96C6",
+      "method": 8,
+      "flag": 0,
+      "local_datastart_offset": 74,
+      "bsdtar_error": "ZIP decompression failed (-3): Unknown error; tar.exe: Error exit delayed from previous errors",
+      "python_error": "zlib.error Error -3 while decompressing data: invalid block type",
+      "locate_result": "deflate 流起点即失败；compressed_offset=74, plain_bytes=0, invalid stored block lengths",
+      "readability_status": "尚无证据：两个独立工具均无法通过压缩流",
+      "crc_verified": false
+    },
+    {
+      "role": "树莓派 4B 官方镜像（与本机 Pi5 无关，仅对照）",
+      "path": "D:\\Raspbot\\Raspbot_20220401.zip",
+      "disk_bytes": 6311632099,
+      "central_file_size": 15634268160,
+      "crc32": "0x6052024B",
+      "method": 8,
+      "bsdtar_error": "未单独运行 bsdtar",
+      "python_error": "zlib.error Error -3 while decompressing data: invalid code lengths set",
+      "readability_status": "尚无证据：Python zlib 无法通过压缩流",
+      "crc_verified": false
+    }
+  ],
+  "broken_extracted_artifact": {
+    "path": "D:\\Raspbot\\official\\Raspbot_Pi5_20240822.img",
+    "disk_bytes": 23089643520,
+    "note": "字节数与中央目录 file_size 相等，但由损坏流写出；内容完整性未验证，禁止作为对照基准或恢复镜像。",
+    "integrity_status": "尚无证据（未验证）"
+  },
+  "control_samples_small_zips": [
+    {"path": "D:\\Raspbot\\2.硬件控制课程.zip", "entries": 73, "testzip_bad": null},
+    {"path": "D:\\Raspbot\\fix_wifi_connect.zip", "entries": 4, "testzip_bad": null},
+    {"path": "D:\\Raspbot\\1.Opencv课程.zip", "entries": 6285, "testzip_bad": null},
+    {"path": "D:\\Raspbot\\3.AI视觉课程.zip", "entries": 489, "testzip_bad": null}
+  ],
+  "control_conclusion": "小课程包 testzip 全部通过；损坏集中在两个大镜像包。",
+  "incomplete_download_residue": [
+    "Raspbot_Pi5_20240822 (1).zip.motrix 113410048 字节",
+    "Raspbot_20220401 (1).zip.motrix 308477952 字节",
+    "1.Opencv课程 (1).zip.motrix 12582912 字节"
+  ],
+  "verdict": {
+    "pi5_zip_extractable": "尚无证据",
+    "extracted_img_integrity": "尚无证据",
+    "small_zips_integrity": "已有证据支持",
+    "damage_root_cause": "尚无证据：未区分下载链路损坏、磁盘字节损坏或源端问题；官网源未被证实损坏",
+    "contradiction": "无新旧记录被覆盖；损坏现象原样记录。"
+  },
+  "safety_red_lines_observed": [
+    "未访问实体 SD 卡",
+    "未修改/删除/覆盖原始 raw、pristine、verified 镜像",
+    "未运行 e2fsck -y/-fy、fsck 修复模式",
+    "未以可写方式挂载 ext4",
+    "未向 GitHub 提交镜像、私钥、密码或 APPID"
+  ],
+  "channels_recon_2026-12-21": [
+    {"channel": "download_app 下载页", "finding": "仅遥控 APP apk，无系统镜像", "grade": "已有证据支持"},
+    {"channel": "study 站 Raspbot/RASPBOT-V2/raspberry5", "finding": "内容经后端 product-content 返回", "grade": "已有证据支持"},
+    {"channel": "后端 product-content 遍历 slug", "finding": "admin 直链仅工具/源码库（WinSCP/烧录工具/VNC/协议 xlsx/py_install.zip），无母版 .img/大 .zip 直链", "grade": "已有证据支持"},
+    {"channel": "admin.yahboom.com/public/download/", "finding": "禁列目录：存在目录 403、不存在 404、已知文件 200；Pi5 类目录名批量猜测均 404", "grade": "部分证据支持"},
+    {"channel": "百度网盘分享 1hN5RuNGb0dcGSQMqMtelwA", "finding": "匿名仅见程序源码汇总.zip 844.5M，不含 21.5G 镜像；下载需登录，连接器未授权", "grade": "尚无证据"},
+    {"channel": "本地下载记录 Motrix/Edge/Chrome", "finding": "无 yahboom/admin 镜像直链", "grade": "已有证据支持"},
+    {"channel": "旧版 build 页 5190 网盘出厂镜像", "finding": "为 4B 旧镜像 Raspbot_20220125.zip，与 Pi5 无关", "grade": "已有证据支持"}
+  ],
+  "recheck_note": "后端与 admin 复测 200 可达，排除站点整体不可用；阻塞点是缺少 CRC 通过的 Pi5 母版，非备份原件损坏。",
+  "blockers": [
+    {"id": "O1", "item": "取得 CRC/testzip 通过的 Pi5 官方镜像", "status": "阻塞：无可用镜像"},
+    {"id": "O2", "item": "母版与 p2-verified.img 只读对照（内核/dpkg/原厂程序/145 孤儿归属）", "status": "阻塞于 O1"},
+    {"id": "O3", "item": "损坏成因区分（下载链路/磁盘字节/源端）", "status": "尚无证据"},
+    {"id": "O4", "item": "第二张 SD 卡真机启动验证", "status": "挂起：无第二张卡"}
+  ],
+  "backup_hash_recheck_2026-12-21": {
+    "algorithm": "SHA256",
+    "all_match": true,
+    "files": [
+      {"file": "verified\\p2-verified.img", "bytes": 22548578304, "match": true},
+      {"file": "verified\\p1-verified.img", "bytes": 536870912, "match": true},
+      {"file": "pristine\\p2-pristine.img", "bytes": 22548578304, "match": true},
+      {"file": "pristine\\p1-pristine.img", "bytes": 536870912, "match": true},
+      {"file": "pristine\\mbr.bin", "bytes": 512, "match": true}
+    ]
+  },
+  "next_step": "重新从官网下载 Pi5 包；下完先跑 zipfile.testzip / 流式 CRC，通过后再解压。现有残缺 img 与原始 zip 暂不删除。"
+}
