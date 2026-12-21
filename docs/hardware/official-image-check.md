@@ -115,6 +115,8 @@
 | admin 文件层（2 目录 × 10 候选名 HEAD） | 仅 `Raspbot_V2/py_install.zip` 200（39,957 字节，application/zip）；树莓派5B 目录下候选镜像名全 404 | 部分证据支持 |
 | 后端 product-content（raspberry5 / Raspbot / raspbot / RASPBOT-V2） | raspberry5 320 条直链均为工具/3D 模型；Raspbot/raspbot 75 条全是 `build.html` 教程页；RASPBOT-V2 唯一外部链接为百度网盘分享；无 admin 母版直链 | 已有证据支持 |
 | 百度网盘分享 `1hN5RuNGb0dcGSQMqMtelwA` | 链接被合规拦截，匿名无法列出文件清单；下载需登录，网盘连接器未授权 | 尚无证据（登录后清单未核） |
+| `download_version/id/16023039721089`（烧录工具）等 3 个 id | 不跟随重定向抓取：全部返回 3277 字节统一 SPA 外壳（text/html），无 `Location` 服务端跳转；前端 DownloadVersion chunk 也不请求后端，仅 `location.replace` 回原 URL | 已有证据支持（该路由不在静态响应里给文件直链） |
+| build 页 5190「树莓派系统镜像的下载和烧写」 | 教程截图网盘附件目录「附件 > 出厂镜像」下唯一文件为 `Raspbot_20220125.zip`（2022-01-26 17:31，zip），属 4B Raspbian 旧镜像，非本机 Pi5 母版 | 已有证据支持（非 Pi5） |
 
 ### 9.2 阻塞前提说明
 
