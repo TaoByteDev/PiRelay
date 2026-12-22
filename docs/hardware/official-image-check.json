@@ -74,14 +74,14 @@
     {"channel": "study 站 Raspbot/RASPBOT-V2/raspberry5", "finding": "内容经后端 product-content 返回", "grade": "已有证据支持"},
     {"channel": "后端 product-content 遍历 slug", "finding": "admin 直链仅工具/源码库（WinSCP/烧录工具/VNC/协议 xlsx/py_install.zip），无母版 .img/大 .zip 直链", "grade": "已有证据支持"},
     {"channel": "admin.yahboom.com/public/download/", "finding": "禁列目录：存在目录 403、不存在 404、已知文件 200；Pi5 类目录名批量猜测均 404", "grade": "部分证据支持"},
-    {"channel": "百度网盘分享 1hN5RuNGb0dcGSQMqMtelwA", "finding": "匿名仅见程序源码汇总.zip 844.5M，不含 21.5G 镜像；下载需登录，连接器未授权", "grade": "尚无证据"},
+    {"channel": "百度网盘分享 1hN5RuNGb0dcGSQMqMtelwA", "finding": "MCP 授权后复核：第一层仅程序源码汇总.zip 885508810 字节，无系统镜像；md5 字段含非十六进制 t", "grade": "已有证据支持（公开分享内无母版）"},
     {"channel": "本地下载记录 Motrix/Edge/Chrome", "finding": "无 yahboom/admin 镜像直链", "grade": "已有证据支持"},
     {"channel": "旧版 build 页 5190 网盘出厂镜像", "finding": "截图附件目录出厂镜像下唯一文件 Raspbot_20220125.zip（2022-01-26，4B Raspbian 旧镜像），与 Pi5 无关", "grade": "已有证据支持"},
     {"channel": "download_version/id 路由", "finding": "3 个 id 均返回 3277 字节统一 SPA 外壳，无 Location 服务端跳转；前端 chunk 不请求后端，静态响应不暴露文件直链", "grade": "已有证据支持"}
   ],
   "recheck_note": "后端与 admin 复测 200 可达，排除站点整体不可用；阻塞点是缺少 CRC 通过的 Pi5 母版，非备份原件损坏。",
   "blockers": [
-    {"id": "O1", "item": "取得 CRC/testzip 通过的 Pi5 官方镜像", "status": "阻塞：私人网盘已定位母版；MCP 无下载能力，CLI 已装 WSL 但未登录，OAuth 授权无人值守无法完成，私人目录 CLI 不支持直下，GUI 未点名"},
+    {"id": "O1", "item": "取得 CRC/testzip 通过的 Pi5 官方镜像", "status": "阻塞：CLI 已扫码登录，但 PathGuard 拒绝私人目录；分享转存实测 errno=2 / 13045 禁止转存自己分享；网盘剩余 3.93 GiB < 母版 9.4GB；MCP 无下载能力；PC 客户端登录态未核实（未启动 GUI）。待确认客户端登录态后由客户端下载。"},
     {"id": "O2", "item": "母版与 p2-verified.img 只读对照（内核/dpkg/原厂程序/145 孤儿归属）", "status": "阻塞于 O1"},
     {"id": "O3", "item": "损坏成因区分（下载链路/磁盘字节/源端）", "status": "尚无证据"},
     {"id": "O4", "item": "第二张 SD 卡真机启动验证", "status": "挂起：无第二张卡"}
@@ -118,10 +118,11 @@
     },
     "download_blocker": [
       "网盘 MCP 工具目录无下载到本地的操作；file_download 仅生成下载指令草稿，真正下载仍要本机 CLI",
-      "CLI download remote 仅支持 /apps/bdpan 应用数据目录，不支持私人 /我的资源 目录直下",
-      "bdpan CLI 3.9.0 已装入 WSL Ubuntu-24.04，但当前未登录（authenticated=false, has_valid_token=false）",
-      "CLI 登录走 OAuth 授权，授权页落到扫码/账号/短信登录；无人值守环境无法完成授权，凭据未写入",
-      "本机网盘客户端 GUI 已安装并已登录，但 GUI 自动化未获点名，未启动主程序"
+      "CLI download remote 仅支持 /apps/bdpan 应用数据目录，私人 /我的资源 目录被 PathGuard 拒绝",
+      "CLI 已扫码登录（authenticated=true），但私人目录 ls/share 仍被客户端路径校验拒绝",
+      "自己分享链接转存被服务端 13045 禁止；CLI 分享链接下载实测 errno=2 param error / errno=-7",
+      "网盘剩余 3.93 GiB 小于母版 9.4GB，转存副本存在超容量被拦截风险",
+      "本机 PC 客户端已安装未运行，登录态归属未核实；按约束未启动 GUI"
     ],
     "grade": {
       "私人网盘存在 Pi5 母版文件": "已有证据支持（MCP 列目录实测）",
@@ -138,18 +139,51 @@
     "cli_build_time": "2026-11-25T11:07:51+08:00",
     "config_path": "/root/.config/bdpan/config.json",
     "login_state": {
-      "authenticated": false,
-      "has_valid_token": false,
-      "expires_at": "0001-01-01T00:00:00Z",
-      "vip_type": null,
-      "is_svip": null,
-      "entitlement_status": "unknown"
+      "authenticated": true,
+      "has_valid_token": true,
+      "username": "3825152256q",
+      "expires_at": "2027-01-21T19:32:30+08:00",
+      "token_expires_in": "约 29 天 23 小时",
+      "vip_type": 0,
+      "is_svip": false,
+      "entitlement_status": "known"
     },
-    "oauth_blocker": "登录经 Skill 登录脚本发起；OAuth 授权链接回调 localhost:8902，response_type=cli；内置浏览器授权页跳扫码/账号/短信登录，无人值守环境无法完成，凭据未写入。",
-    "download_scope": "CLI download remote 仅接受 /apps/bdpan/ 应用数据目录；私人 /我的资源 目录需先经分享链接转存到 /apps/bdpan/{日期}/ 再下载，且同样要求 CLI 已登录。",
+    "login_note": "OAuth 授权由用户扫码完成，凭据已写入；whoami 复核 authenticated=true、has_valid_token=true。",
+    "download_scope": "CLI download remote 仅接受 /apps/bdpan/ 应用数据目录；私人 /我的资源 目录被 PathGuard 拒绝。",
     "disk_free_bytes_drive_d": 47333986304,
-    "disk_note": "母版约 9.4GB，解压镜像约 23GB；旧坏包 9.4GB 与残缺 img 23GB 暂不删除，待新包校验通过后再决定清理。"
+    "disk_note": "母版约 9.4GB，解压镜像约 23GB；旧坏包 9.4GB 与残缺 img 23GB 暂不删除，待新包校验通过后再决定清理。",
+    "quota_2026-12-22": {
+      "total_bytes": 21474836480,
+      "used_bytes": 17251005446,
+      "free_bytes": 4223831034,
+      "usage_percent": 80.33,
+      "vip_type": 0,
+      "is_svip": false,
+      "note": "剩余 3.93 GiB 小于母版 9.4GB；转存副本会超出网盘剩余容量。"
+    },
+    "download_channel_probe_2026-12-22": [
+      {"step": "CLI ls 私人母版目录", "result": "code=1 路径超出授权目录范围（PathGuard 拒绝）", "grade": "已有证据支持"},
+      {"step": "CLI share 私人母版", "result": "路径超出授权目录范围", "grade": "已有证据支持"},
+      {"step": "MCP 给自己母版生成临时分享", "result": "成功生成 7 天有效自分享；fsid 161304081319966 大小 9402168593；链接与提取码属临时凭据不入库", "grade": "已有证据支持"},
+      {"step": "CLI download 标准 /s/ 分享链接", "result": "code=1 转存失败 分享接口失败 errno=2 param error", "grade": "已有证据支持"},
+      {"step": "CLI download netdisk/share?surl= 链接", "result": "未识别为分享链接，按远端 list 场景 errno=-7", "grade": "已有证据支持"},
+      {"step": "MCP transfer 自己分享链接到 /apps/bdpan/master/", "result": "errno=13045 prohibit transfer self share link", "grade": "已有证据支持"},
+      {"step": "CLI 应用目录 /apps/bdpan/ 现状", "result": "空目录，私人母版不在其中", "grade": "已有证据支持"}
+    ],
+    "pc_client_recon_2026-12-22": {
+      "install_path": "D:\\BaiduNetdisk\\BaiduNetdisk.exe",
+      "running": false,
+      "note": "本机已装百度网盘 PC 客户端，未运行；users 目录存在旧昵称「剑及履及麻麻」目录，设置文件加密，账号归属未静态核实。按约束未启动 GUI、未做自动化，未留额外窗口/进程；是否为账号 3825152256q 尚未核实。"
+    }
   },
   "baseline_reference": "母版对照基线与只读对照步骤见 official-image-baseline.md；基线计数：dpkg 1955、pip 373；孤儿 inode 145 全部无目录归属，内容完整性已验证 0。",
-  "next_step": "用户在浏览器完成 CLI OAuth 授权后，走分享链接转存下载 Pi5 包到 D 盘；下完先跑 zipfile.testzip / 流式 CRC，通过后再解压。现有残缺 img 与原始 zip 暂不删除。"
+  "next_step": "先核实本机网盘 PC 客户端登录态是否为账号 3825152256q；若是，由客户端把母版下载到 D 盘 D:\\Raspbot\\master\\。下完先跑 zipfile.testzip / 流式 CRC，通过后再解压。现有残缺 img 与原始 zip 暂不删除。CLI 转存通道受 13045 与容量限制，暂不可行。",
+  "official_site_api_recon_2026-12-22": {
+    "api_base": "https://api.yahboom.com",
+    "product_content_cname": "Raspbot",
+    "finding": "6 模块 75 条条目 dataurl 全空，仅 build.html 教程链接，无系统母版直链；build 5190 系统镜像指引指向网盘 4B 旧镜像。",
+    "static_routes": "/public/download/ 与 /download_version/id/ 直连均返回 text/html SPA 外壳，非文件流；候选静态域名连接不通。",
+    "local_evidence": "raspbot-product-content.json（只读留档，未入库）",
+    "grade": "已有证据支持：公开后端与静态路由均无 Pi5 母版直链"
+  }
 }
