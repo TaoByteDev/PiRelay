@@ -81,7 +81,7 @@
   ],
   "recheck_note": "后端与 admin 复测 200 可达，排除站点整体不可用；阻塞点是缺少 CRC 通过的 Pi5 母版，非备份原件损坏。",
   "blockers": [
-    {"id": "O1", "item": "取得 CRC/testzip 通过的 Pi5 官方镜像", "status": "阻塞：无可用镜像"},
+    {"id": "O1", "item": "取得 CRC/testzip 通过的 Pi5 官方镜像", "status": "阻塞：私人网盘已定位母版；MCP 无下载能力，CLI 已装 WSL 但未登录，OAuth 授权无人值守无法完成，私人目录 CLI 不支持直下，GUI 未点名"},
     {"id": "O2", "item": "母版与 p2-verified.img 只读对照（内核/dpkg/原厂程序/145 孤儿归属）", "status": "阻塞于 O1"},
     {"id": "O3", "item": "损坏成因区分（下载链路/磁盘字节/源端）", "status": "尚无证据"},
     {"id": "O4", "item": "第二张 SD 卡真机启动验证", "status": "挂起：无第二张卡"}
@@ -117,9 +117,10 @@
       "note": "4B 版本，与本机 Pi5 无关"
     },
     "download_blocker": [
-      "网盘 MCP 工具目录无下载到本地的操作",
-      "file_download 仅支持 /apps/bdpan 应用数据目录，不支持私人 /我的资源 目录直下",
-      "本机未安装 bdpan CLI（bdpan not found）",
+      "网盘 MCP 工具目录无下载到本地的操作；file_download 仅生成下载指令草稿，真正下载仍要本机 CLI",
+      "CLI download remote 仅支持 /apps/bdpan 应用数据目录，不支持私人 /我的资源 目录直下",
+      "bdpan CLI 3.9.0 已装入 WSL Ubuntu-24.04，但当前未登录（authenticated=false, has_valid_token=false）",
+      "CLI 登录走 OAuth 授权，授权页落到扫码/账号/短信登录；无人值守环境无法完成授权，凭据未写入",
       "本机网盘客户端 GUI 已安装并已登录，但 GUI 自动化未获点名，未启动主程序"
     ],
     "grade": {
@@ -128,5 +129,27 @@
       "本地坏包与网盘源是否一致": "尚无证据（大小一致，哈希无法对拍）"
     }
   },
-  "next_step": "重新从私人网盘下载 Pi5 包到 D 盘；下完先跑 zipfile.testzip / 流式 CRC，通过后再解压。现有残缺 img 与原始 zip 暂不删除。"
+  "cli_environment_2026-12-22": {
+    "wsl_distribution": "Ubuntu-24.04 (WSL VERSION 2)",
+    "cli_binary": "/root/.local/bin/bdpan",
+    "cli_bytes": 17678520,
+    "cli_version": "3.9.0",
+    "cli_git_commit": "705560b",
+    "cli_build_time": "2026-11-25T11:07:51+08:00",
+    "config_path": "/root/.config/bdpan/config.json",
+    "login_state": {
+      "authenticated": false,
+      "has_valid_token": false,
+      "expires_at": "0001-01-01T00:00:00Z",
+      "vip_type": null,
+      "is_svip": null,
+      "entitlement_status": "unknown"
+    },
+    "oauth_blocker": "登录经 Skill 登录脚本发起；OAuth 授权链接回调 localhost:8902，response_type=cli；内置浏览器授权页跳扫码/账号/短信登录，无人值守环境无法完成，凭据未写入。",
+    "download_scope": "CLI download remote 仅接受 /apps/bdpan/ 应用数据目录；私人 /我的资源 目录需先经分享链接转存到 /apps/bdpan/{日期}/ 再下载，且同样要求 CLI 已登录。",
+    "disk_free_bytes_drive_d": 47333986304,
+    "disk_note": "母版约 9.4GB，解压镜像约 23GB；旧坏包 9.4GB 与残缺 img 23GB 暂不删除，待新包校验通过后再决定清理。"
+  },
+  "baseline_reference": "母版对照基线与只读对照步骤见 official-image-baseline.md；基线计数：dpkg 1955、pip 373；孤儿 inode 145 全部无目录归属，内容完整性已验证 0。",
+  "next_step": "用户在浏览器完成 CLI OAuth 授权后，走分享链接转存下载 Pi5 包到 D 盘；下完先跑 zipfile.testzip / 流式 CRC，通过后再解压。现有残缺 img 与原始 zip 暂不删除。"
 }
