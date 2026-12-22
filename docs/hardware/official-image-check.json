@@ -97,5 +97,36 @@
       {"file": "pristine\\mbr.bin", "bytes": 512, "match": true}
     ]
   },
-  "next_step": "重新从官网下载 Pi5 包；下完先跑 zipfile.testzip / 流式 CRC，通过后再解压。现有残缺 img 与原始 zip 暂不删除。"
+  "netdisk_private_recon_2026-12-22": {
+    "note": "通过已授权网盘 MCP 登录私人网盘只读列目录；未下载、未转存、未删除任何网盘文件。",
+    "pi5_image": {
+      "remote_path": "/我的资源/Raspbot 视觉基础小车/附件/出厂镜像/树莓派5镜像/Raspbot_Pi5_20240822.zip",
+      "remote_size_bytes": 9402168593,
+      "local_path": "D:\\Raspbot\\Raspbot_Pi5_20240822.zip",
+      "local_disk_bytes": 9402168593,
+      "size_match": true,
+      "remote_md5_field": "网盘返回 md5 字段含非十六进制字符（i/r），非标准 MD5/CRC，无法与本地哈希对拍",
+      "integrity": "尚无证据：私人网盘内该包是否完好未验证；本地副本压缩流损坏、CRC 未通过，源端坏 vs 下载链路坏未区分"
+    },
+    "four_b_image": {
+      "remote_path": "/我的资源/Raspbot 视觉基础小车/附件/出厂镜像/树莓派4B镜像/Raspbot_20220401.zip",
+      "remote_size_bytes": 6311632099,
+      "local_path": "D:\\Raspbot\\Raspbot_20220401.zip",
+      "local_disk_bytes": 6311632099,
+      "size_match": true,
+      "note": "4B 版本，与本机 Pi5 无关"
+    },
+    "download_blocker": [
+      "网盘 MCP 工具目录无下载到本地的操作",
+      "file_download 仅支持 /apps/bdpan 应用数据目录，不支持私人 /我的资源 目录直下",
+      "本机未安装 bdpan CLI（bdpan not found）",
+      "本机网盘客户端 GUI 已安装并已登录，但 GUI 自动化未获点名，未启动主程序"
+    ],
+    "grade": {
+      "私人网盘存在 Pi5 母版文件": "已有证据支持（MCP 列目录实测）",
+      "该网盘母版内容完好": "尚无证据（无标准哈希/CRC 可对拍，未下载校验）",
+      "本地坏包与网盘源是否一致": "尚无证据（大小一致，哈希无法对拍）"
+    }
+  },
+  "next_step": "重新从私人网盘下载 Pi5 包到 D 盘；下完先跑 zipfile.testzip / 流式 CRC，通过后再解压。现有残缺 img 与原始 zip 暂不删除。"
 }
